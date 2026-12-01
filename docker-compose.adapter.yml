@@ -21,6 +21,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.llama-adapter
+      # the GPU PC's pin (Dockerfile.llama-adapter): its own, apart from the Intel laptop's (Cortex deploy/gpu/intel.yml)
+      args:
+        LLAMA_CPP_VARIANT: cuda13
+        LLAMA_CPP_BUILD: ${LLAMA_CPP_BUILD_CUDA:-b12888}
     image: agent_server-llama-adapter:1.0
     container_name: llama-vision
     profiles:

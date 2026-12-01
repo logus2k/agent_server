@@ -26,6 +26,16 @@ Rules: exactly one active model in `chat`; any number active in the other
 groups. Server-process flags (host/port/models-max/cache-reuse) are NOT
 here — they live in the compose command.
 
+A machine's own differences (another GPU, its memory, its model files) go in an
+OVERLAY merged over agent_config.json, never in it - the file is shared through
+git: --overlay PATH, or AGENT_CONFIG_OVERLAY (the Intel laptop:
+data/config/agent_config.intel.json, set by Cortex's deploy/gpu/intel.yml). Its
+`models` are keyed by group, then by model_id: {"models": {"chat": {"gemma-4":
+{"context": 32768, ...}}}}; dicts merge key by key, any other value replaces,
+null removes the key. The active chat model with "resident": "on-demand" is
+declared without loading at boot (the laptop: Cortex loads it while an agent
+uses it, register #739).
+
 No GPU, container, or third-party deps required — pure stdlib text work.
 
 Usage:
@@ -95,7 +105,9 @@ def collect_models(config: dict):
     # router loads it on its first request (one slow request) - for a rarely used
     # model (2026-10-18: ma2, 1 request in 7 days). Count it in --models-max like a
     # resident one, so loading it never evicts the active model.
-    entries.append((active_chat[0], True))
+    # the active one too may be declared on demand (an overlay's "resident": "on-demand": the laptop, where Cortex
+    # loads it while an agent uses it and unloads it after - its GPU memory is the machine's own RAM)
+    entries.append((active_chat[0], active_chat[0].get("resident") != "on-demand"))
     for m in chat:
         if not isinstance(m, dict) or m.get("active"):
             continue
@@ -110,6 +122,34 @@ def collect_models(config: dict):
             if isinstance(m, dict) and m.get("active") is True:
                 entries.append((m, True))
     return entries, active_chat[0]
+
+
+def merge(base, over):
+    """`over` merged into `base` (a new value): dicts key by key, any other value replaces, None removes the key."""
+    if not isinstance(base, dict) or not isinstance(over, dict):
+        return over
+    out = dict(base)
+    for k, v in over.items():
+        if v is None:
+            out.pop(k, None)
+        else:
+            out[k] = merge(base.get(k), v)
+    return out
+
+
+def apply_overlay(config: dict, overlay: dict) -> dict:
+    """agent_config.json with a machine's overlay: its `models` by group and model_id, the rest merged as it is."""
+    out = merge(config, {k: v for k, v in overlay.items() if k != "models"})
+    groups = {g: list(ms) for g, ms in (config.get("models") or {}).items()}
+    for g, by_id in (overlay.get("models") or {}).items():
+        ms = groups.setdefault(g, [])
+        for model_id, change in (by_id or {}).items():
+            at = next((i for i, m in enumerate(ms) if isinstance(m, dict) and m.get("model_id") == model_id), None)
+            if at is None:
+                _err(f"overlay: no model {model_id!r} in models.{g}")
+            ms[at] = merge(ms[at], change)
+    out["models"] = groups
+    return out
 
 
 def render_value(v) -> str:
@@ -189,6 +229,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--overlay", type=Path, default=Path(os.environ["AGENT_CONFIG_OVERLAY"])
+                    if os.environ.get("AGENT_CONFIG_OVERLAY") else None,
+                    help="a machine's differences, merged over --config (default: $AGENT_CONFIG_OVERLAY)")
     ap.add_argument("--print", dest="to_stdout", action="store_true",
                     help="print the preset to stdout")
     ap.add_argument("--models-max", dest="models_max", action="store_true",
@@ -203,6 +246,13 @@ def main() -> None:
         config = json.loads(args.config.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         _err(f"{args.config}: invalid JSON: {e}")
+    if args.overlay is not None:
+        if not args.overlay.exists():
+            _err(f"overlay not found: {args.overlay}")
+        try:
+            config = apply_overlay(config, json.loads(args.overlay.read_text(encoding="utf-8")))
+        except json.JSONDecodeError as e:
+            _err(f"{args.overlay}: invalid JSON: {e}")
 
     text, chat, n_active = render_preset(config)
 

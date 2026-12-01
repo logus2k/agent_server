@@ -39,7 +39,16 @@
 # the host driver 621.14 supports CUDA 13.5). Measured equal in speed to the CUDA 12.8.1 image. The CUDA 12.8.1 image of
 # b12110 is kept locally as agent_server-llama-adapter:b12110-cuda12; its digest:
 # ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:a2963b4817f03eea7e0d6065ea576252322792441ef97aaae178b924520547d6
-ARG LLAMA_CPP_BASE=ghcr.io/ggml-org/llama.cpp:server-cuda13@sha256:27907c3a40a7ba377cc4374c00c626bd65aea0c60e2afc4cdaae75ca11b58106
+# 2026-12-01 (Cortex register #752): one adapter for every machine, its base chosen by the variant and the build -
+# each machine keeps its own pin, in its own GPU settings, so one can move while the other waits (the owner): the GPU
+# PC builds cuda13 with LLAMA_CPP_BUILD_CUDA (docker-compose.adapter.yml), the Intel laptop intel with
+# LLAMA_CPP_BUILD_INTEL (Cortex deploy/gpu/intel.yml). Both at b12888, the newest build published for both
+# (registry tags server-cuda13-b12888, server-intel-b12888); the PC's previous build b12110 (CUDA 13), digest
+# sha256:27907c3a40a7ba377cc4374c00c626bd65aea0c60e2afc4cdaae75ca11b58106 - rollback: LLAMA_CPP_BASE set to it.
+# Before a bump: both tags must exist (llama.cpp's pipeline does not publish every build for every image).
+ARG LLAMA_CPP_VARIANT=cuda13
+ARG LLAMA_CPP_BUILD=b12888
+ARG LLAMA_CPP_BASE=ghcr.io/ggml-org/llama.cpp:server-${LLAMA_CPP_VARIANT}-${LLAMA_CPP_BUILD}
 FROM ${LLAMA_CPP_BASE}
 
 # python3 for the adapter generator (pure stdlib; minimal install). The
@@ -51,6 +60,7 @@ RUN apt-get update \
 COPY adapter/llama_cpp_preset.py /adapter/llama_cpp_preset.py
 COPY adapter/entrypoint.sh /adapter/entrypoint.sh
 COPY adapter/hold_proxy.py /adapter/hold_proxy.py
+COPY adapter/page_cache.py /adapter/page_cache.py
 RUN chmod +x /adapter/entrypoint.sh
 
 # Replace the upstream entrypoint with the adapter; it regenerates the

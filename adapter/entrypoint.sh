@@ -11,6 +11,13 @@
 set -eu
 
 CONFIG="${AGENT_CONFIG:-/agent_server/app/data/config/agent_config.json}"
+
+# libraries a machine adds in front of the image's own (the Intel laptop under WSL: the Windows driver's, in
+# /usr/lib/wsl/lib - Cortex deploy/gpu/intel.yml). Prepended, never set: LD_LIBRARY_PATH itself replaced the image's
+# oneAPI path and llama-server failed "libsvml.so: cannot open shared object file" (2026-12-01)
+if [ -n "${EXTRA_LD_LIBRARY_PATH:-}" ]; then
+	export LD_LIBRARY_PATH="$EXTRA_LD_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 PRESET="/tmp/llama-router-models.ini"
 
 echo "[adapter] generating $PRESET from $CONFIG"
@@ -53,6 +60,8 @@ if [ -f /adapter/hold_proxy.py ]; then
 			*) ARGS="$ARGS $a" ;;
 		esac
 	done
+	# the model files out of the page cache once a model is loaded or unloaded (adapter/page_cache.py; the Intel laptop)
+	[ "${EVICT_MODEL_PAGES:-0}" = "1" ] && python3 /adapter/page_cache.py --preset "$PRESET" --url http://127.0.0.1:8501 &
 	echo "[adapter] $LLAMA_BIN --models-preset $PRESET$ARGS --host 127.0.0.1 --port 8501, behind the hold proxy on $PORT"
 	# shellcheck disable=SC2086 - the compose's own args, split as the shell received them (none holds a space)
 	"$LLAMA_BIN" --models-preset "$PRESET" $ARGS --host 127.0.0.1 --port 8501 &

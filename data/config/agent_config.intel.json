@@ -1,0 +1,39 @@
+{
+  "_comment": [
+    "The Intel laptop's differences from agent_config.json (shared through git with the GPU PC), merged over it by",
+    "adapter/llama_cpp_preset.py when AGENT_CONFIG_OVERLAY names this file (Cortex deploy/gpu/intel.yml). Models by",
+    "group then model_id; dicts merge, other values replace, null removes. Measured on the Arc 140V (2026-12-01, Cortex",
+    "register #752): 32K with flash attention on costs ~0.2 GB more than 16K and reads a 13,000-token prompt at",
+    "766-819 tokens/s (16K: ~1,000-1,070); writing 27-35 tokens/s; vision and the MTP draft work with it."
+  ],
+  "models": {
+    "chat": {
+      "gemma-4": {
+        "context": 32768,
+        "resident": "on-demand",
+        "backends": {
+          "llama_cpp": {
+            "model_file": "/agent_server_models/gemma4_e4b/gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+            "options": {
+              "fit": "off",
+              "threads": 4
+            },
+            "comments": [
+              "The Intel laptop (agent_config.intel.json): 32K, one slot (the compose command), loaded on demand by Cortex.",
+              "fit off: on, llama.cpp sizes what is unset to fill the Arc without counting the MTP draft and the mmproj,",
+              "and the mmproj then fails to allocate (592 MiB) at start (llamacpp_server, 2026-11-28)."
+            ]
+          }
+        }
+      },
+      "ma2-360m-dpo-b01": {
+        "resident": null
+      }
+    },
+    "embedding": {
+      "bge-m3": {
+        "active": false
+      }
+    }
+  }
+}
