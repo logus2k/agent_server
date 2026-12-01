@@ -192,7 +192,12 @@ class _ThinkingSplice:
 	"""Stateful translator: maps `reasoning_content` chunks back into
 	`<think>...</think>`-wrapped `content` chunks for legacy parsers."""
 
-	def __init__(self) -> None:
+	def __init__(self, inline: bool = True) -> None:
+		# inline False: a client that asked for the reasoning in its own field (request `reasoning_format`, see
+		# openai_compat.ChatCompletionRequest): feed() returns the answer text only and the reasoning is taken with
+		# take_reasoning(), never wrapped in <think> tags - its <voice> and Granite's <response> stripping kept.
+		self._inline = inline
+		self._reasoning = ""
 		# State machine: 'NEUTRAL' -> 'THINKING' -> 'CONTENT'
 		self._state = "NEUTRAL"
 		# Held-back tail for boundary-safe stripping of Granite's
@@ -250,7 +255,9 @@ class _ThinkingSplice:
 			# Strip <voice>/</voice> the model wrote inside its reasoning so it
 			# can't become a duplicate voice block when folded into <think>.
 			rc = self._strip_tags_boundary(rc, ("</voice>", "<voice>"), "_rc_carry")
-			if self._state == "NEUTRAL":
+			if not self._inline:
+				self._reasoning += rc
+			elif self._state == "NEUTRAL":
 				out += "<think>" + rc
 				self._state = "THINKING"
 			else:
@@ -258,12 +265,20 @@ class _ThinkingSplice:
 		if ct:
 			# Reasoning is done; flush any held reasoning-tag partial as text.
 			if self._rc_carry:
-				out += self._rc_carry
+				if self._inline:
+					out += self._rc_carry
+				else:
+					self._reasoning += self._rc_carry
 				self._rc_carry = ""
 			if self._state == "THINKING":
 				out += "</think>"
 			self._state = "CONTENT"
 			out += self._strip_resp(ct)
+		return out
+
+	def take_reasoning(self) -> str:
+		"""The reasoning fed since the last call (inline False only; always empty inline)."""
+		out, self._reasoning = self._reasoning, ""
 		return out
 
 	def finalise(self) -> str:
@@ -272,7 +287,10 @@ class _ThinkingSplice:
 		out = ""
 		# Flush any held reasoning-tag partial (stream ended mid-reasoning).
 		if self._rc_carry:
-			out += self._rc_carry
+			if self._inline:
+				out += self._rc_carry
+			else:
+				self._reasoning += self._rc_carry
 			self._rc_carry = ""
 		if self._state == "THINKING":
 			self._state = "CONTENT"
@@ -362,7 +380,7 @@ class _LlamaServerProxy:
 		# after a short pause hits the now-resident model. This is what was
 		# silently turning the CV judge's score into 0% under model churn.
 		data = self._post_json_with_retry(url, payload)
-		self._splice_nonstreaming(data)
+		self._splice_nonstreaming(data, separate=bool(payload.get("reasoning_format")))
 		return data
 
 	def _post_json_with_retry(self, url: str, payload: Dict[str, Any], attempts: int = 3, backoff_s: float = 1.5) -> Dict[str, Any]:
@@ -396,7 +414,7 @@ class _LlamaServerProxy:
 		assert last_err is not None
 		raise last_err
 
-	def _splice_nonstreaming(self, data: Dict[str, Any]) -> None:
+	def _splice_nonstreaming(self, data: Dict[str, Any], separate: bool = False) -> None:
 		"""For non-streaming responses, fold reasoning_content into content
 		with <think>...</think> wrapping, and strip Granite's <response>
 		answer-wrapper (a no-op for families that don't emit it). Mutates
@@ -412,8 +430,12 @@ class _LlamaServerProxy:
 				# folding it into <think> can't create a duplicate voice block.
 				if isinstance(rc, str):
 					rc = rc.replace("<voice>", "").replace("</voice>", "")
-				msg["content"] = f"<think>{rc}</think>" + ct
-				msg.pop("reasoning_content", None)
+				if separate:                       # the client reads it from its own field (request reasoning_format)
+					msg["reasoning_content"] = rc
+					msg["content"] = ct
+				else:
+					msg["content"] = f"<think>{rc}</think>" + ct
+					msg.pop("reasoning_content", None)
 			elif ct != (msg.get("content") or ""):
 				msg["content"] = ct
 
@@ -430,7 +452,8 @@ class _LlamaServerProxy:
 		and injects it as a synthetic <voice>...</voice> chunk before [DONE].
 		See project_voice_injection_fallback.md for the full design rationale.
 		"""
-		splice = _ThinkingSplice()
+		# a client that asked for the reasoning in its own field gets it there (request reasoning_format), not spliced
+		splice = _ThinkingSplice(inline=not payload.get("reasoning_format"))
 		# Voice-injection state (only used when _FORCE_VOICE_INJECTION).
 		spliced_content_buffer: List[str] = []  # all spliced output we emitted to client
 		voice_seen = False
@@ -458,6 +481,9 @@ class _LlamaServerProxy:
 						# If <think> was left open by a stream that ended
 						# without ever emitting content, close it now.
 						tail = splice.finalise()
+						reasoning_tail = splice.take_reasoning()
+						if reasoning_tail:
+							yield self._wrap_reasoning_chunk(reasoning_tail)
 						if tail:
 							spliced_content_buffer.append(tail)
 							if "<voice>" in tail:
@@ -503,6 +529,9 @@ class _LlamaServerProxy:
 						yield chunk
 						continue
 					new_text = splice.feed(delta)
+					reasoning = splice.take_reasoning()
+					if reasoning:                  # its own field, as llama-server sent it (inline False only)
+						yield self._wrap_reasoning_chunk(reasoning)
 					if not new_text:
 						# Nothing user-visible in this delta — skip it rather
 						# than emit an empty chunk.
@@ -730,6 +759,14 @@ class _LlamaServerProxy:
 			return text
 		except Exception:
 			return ""
+
+	@staticmethod
+	def _wrap_reasoning_chunk(text: str) -> Dict[str, Any]:
+		"""A delta.reasoning_content chunk: the reasoning of a client that reads it from its own field."""
+		return {
+			"object": "chat.completion.chunk",
+			"choices": [{"index": 0, "delta": {"reasoning_content": text}, "finish_reason": None}],
+		}
 
 	@staticmethod
 	def _wrap_content_chunk(text: str) -> Dict[str, Any]:

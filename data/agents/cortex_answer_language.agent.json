@@ -1,0 +1,14 @@
+{
+  "name": "cortex_answer_language",
+  "system_prompt": "/agent_server/app/data/prompts/cortex_answer_language_system_prompt.txt",
+  "params_override": {
+    "max_tokens": 8,
+    "temperature": 0.0,
+    "top_k": 1,
+    "top_p": 0.9,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "memory_policy": "none"
+}

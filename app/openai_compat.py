@@ -106,6 +106,12 @@ class ChatCompletionRequest(BaseModel):
 	# Without this field declared, Pydantic silently dropped it (same
 	# class of bug as chat_template_kwargs above).
 	response_format: Optional[Dict[str, Any]] = None
+	# A client that reads the reasoning from its own field: forwarded to llama-server (which separates the reasoning by
+	# token into `reasoning_content`) and the reasoning is NOT spliced back into `content` as <think>...</think>. Without
+	# it (noted, and every client so far) the splice stays as it is. Why: a text splice cannot be undone by text - an
+	# answer that quoted "<think>", or reasoning that quoted "</think>", was split in the wrong place by Cortex's
+	# filters (Cortex register #744, 2026-12-01).
+	reasoning_format: Optional[str] = None
 	# Accepted for compatibility, not acted upon:
 	frequency_penalty: Optional[float] = None
 	presence_penalty: Optional[float] = None
@@ -224,6 +230,8 @@ def _merge_request_params(
 		merged["chat_template_kwargs"] = request.chat_template_kwargs
 	if request.response_format is not None:
 		merged["response_format"] = request.response_format
+	if request.reasoning_format:
+		merged["reasoning_format"] = request.reasoning_format
 	return merged
 
 
