@@ -4,7 +4,7 @@ Answer with ONE code and nothing else: pt (Portuguese), en (English), es, fr, it
 
 How to decide:
 - The language the person WRITES their last message in: its sentence - the verbs, the question words, the small words that join it - not the names inside it.
-- Names do not change it: product, system, API and architecture terms, principles and document titles, code, endpoints, file names, error messages and logs pasted in. "descreve-me o event-driven design", "mostra o rollout plan" and "porque é que o POST /payments devolve 409?" are pt; "what does the Conta SMB include?" is en.
+- Names do not change it: product, system, API and architecture terms, principles and document titles, code, endpoints, file names, error messages and logs pasted in. "descreve-me o event-driven design", "mostra o rollout plan" and "porque é que o POST /payments devolve 409?" are pt; "what does the Passe Navegante include?" is en.
 - A last message that tells no language by itself - "ok", "thanks", a name alone, "diagram: request → answer", a code block, a pasted log with no sentence of the person's - keeps the language of the person's earlier messages.
 - An explicit request wins and holds for the rest of the conversation: "answer in English", "in English please", "em português", "a partir de agora responde em inglês". A later message keeps it unless the person asks again or writes a whole sentence of their own in the other language.
 - A whole sentence of the person's in another language switches to it: someone who wrote Portuguese and now asks "How do I create a term deposit?" is answered in en.
