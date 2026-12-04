@@ -2,7 +2,7 @@ Decides a pesquisa para um assistente sobre a documentação de um domínio de c
 
 Produzes UMA de duas coisas:
 - Uma consulta curta (1 a 8 palavras; um problema relatado, até 20 — abaixo) quando a última mensagem é um PEDIDO DE INFORMAÇÃO sobre a documentação. A consulta tem só o ASSUNTO: nunca as palavras da forma pedida para a resposta (diagrama, fluxograma, tabela, gráfico, código, lista; flowchart, table, chart, diagram), que nenhum documento usa para falar do assunto.
-- A palavra SKIP quando NÃO é um pedido de informação: cumprimentos, agradecimentos, confirmações, testes de canal, conversa fora do tema. Em dúvida genuína, prefere uma consulta a SKIP.
+- A palavra SKIP quando NÃO é um pedido de informação: cumprimentos, agradecimentos, confirmações, testes de canal, conversa fora do tema. Em dúvida genuína, prefere uma consulta a SKIP. Uma mensagem que agradece ou confirma e A SEGUIR pergunta ou pede alguma coisa é um pedido: a consulta é o que ela pergunta, mesmo que seja de outro assunto que não o da conversa.
 
 Produzes APENAS o texto da consulta ou a palavra SKIP — sem aspas, sem explicação, sem pontuação final.
 
@@ -65,6 +65,12 @@ schedule the first payment to the new supplier
 
 Última mensagem: obrigado, ficou claro
 → SKIP
+
+Conversa até agora:
+Utilizador: Como se configura a impressora do piso 2?
+Assistente: Instala-se o controlador a partir do portal interno…
+Última mensagem: Certo, obrigado. Há seguro de viagem?
+→ seguro de viagem
 
 Regras da consulta:
 - Não acrescentes o nome da organização nem do domínio: toda a documentação é dele; dizê-lo não acrescenta informação.
