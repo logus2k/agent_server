@@ -201,6 +201,29 @@ restore path is never entered. Cost: long SWA prompts re-prefill fully
 (already happening). Re-enable only when the upstream restore bug is
 fixed.
 
+**Re-tested 2026-12-19 on b12888 (E4B, the live model): the crash is gone; the setting stays 0 until the owner
+decides.**
+- **How:** llama-vision was stopped, and a temporary `llama-server` ran from the same image
+  (`agent_server-llama-adapter:1.0`) with the live gemma-4 worker arguments plus `--swa-checkpoints 32`. The test
+  sent v12 answer-monitor prompts of 14,500-17,200 tokens, every request pinned with `id_slot`, 17 requests per run,
+  2 runs, about 24 restores. llama-vision was then restarted unchanged. Files: `cachetest.py`, `cachetest_*.json`
+  and `llama-ctxtest.log` in `~/env/datasets/m3a/bank/qsets_2026-12-18/`.
+- **No abort, no "checkpoint size mismatch"** in either run. Upstream fixed the crash in b9473 (ggml-org/llama.cpp
+  issue #23720, PR #23981).
+- **Reuse with checkpoints at 0, as live:** a prompt still held by its slot is reused. The same request again reused
+  15,548 of 15,549 tokens (0.28 s); a follow-up turn reused 15,624 (0.07 s). A prompt the slot no longer holds is
+  re-read in full (0 reused, 0.8-1.0 s).
+- **Reuse with checkpoints at 32:** that last case restores (15,547 tokens reused, under 0.05 s).
+- **Cost:** 3 of the about 24 restored requests gave a different greedy output from a fresh read (near-ties: "ACP"
+  instead of "CAP", both in the passage). Fresh and same-slot requests stayed identical. Callers that need exact
+  repeats (the thesis triple extraction) send `cache_prompt: false` and are unaffected.
+- **Also seen:** the server logs `cache_reuse is not supported by multimodal, it will be disabled`, because the mmproj
+  is loaded. So `--cache-reuse 256` in the compose command has no effect on gemma-4.
+- **To turn it on:** set `"ctx-checkpoints": 32` in the E4B entry of `data/config/agent_config.json` (root-owned) and
+  recreate llama-vision. The comment in that entry ("avoids the long-SWA restore crash") is stale either way.
+- **Also stale:** "CURRENT STATE" at the top of this file says E2B is the active chat model and lists `swa-full=true`.
+  The live model is E4B, whose entry has no `swa-full` (checked in the generated preset, 2026-12-19).
+
 ### KV cache: F16 at c=131072 — do NOT quantize (tombstone)
 
 `cache-type-k = q8_0` was tried twice and is a trap:

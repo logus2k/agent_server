@@ -1,0 +1,13 @@
+{
+  "name": "cortex_kb_judge_check",
+  "system_prompt": "/agent_server/app/data/prompts/cortex_kb_judge_check_system_prompt.txt",
+  "params_override": {
+    "max_tokens": 32768,
+    "temperature": 0.0,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "memory_policy": "none",
+  "date_line": false
+}
