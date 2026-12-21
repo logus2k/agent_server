@@ -4,12 +4,17 @@
     "adapter/llama_cpp_preset.py when AGENT_CONFIG_OVERLAY names this file (Cortex deploy/gpu/intel.yml). Models by",
     "group then model_id; dicts merge, other values replace, null removes. Measured on the Arc 140V (2026-12-01, Cortex",
     "register #752): 32K with flash attention on costs ~0.2 GB more than 16K and reads a 13,000-token prompt at",
-    "766-819 tokens/s (16K: ~1,000-1,070); writing 27-35 tokens/s; vision and the MTP draft work with it."
+    "766-819 tokens/s (16K: ~1,000-1,070); writing 27-35 tokens/s; vision and the MTP draft work with it.",
+    "Since 2026-12-21 (the owner): 64K over two slots of 32K, as the PC (the compose command's --parallel 2; llama.cpp",
+    "divides the context by the slots). Measured with the live arguments: the second slot costs ~0.55 GB of the Arc's",
+    "shared memory (gemma 5,698 MB at one slot, 6,250 MB at two; sliding-window attention keeps a slot's cache small).",
+    "Two slots let two requests run at once (an agent's answer beside an answer's scoring); neither runs faster. The room",
+    "came from tts_server not started on the laptop (~0.5 GB) and Whisper replaced by Nano on the CPU (~1.3 GB)."
   ],
   "models": {
     "chat": {
       "gemma-4": {
-        "context": 32768,
+        "context": 65536,
         "resident": "on-demand",
         "backends": {
           "llama_cpp": {
@@ -19,7 +24,7 @@
               "threads": 4
             },
             "comments": [
-              "The Intel laptop (agent_config.intel.json): 32K, one slot (the compose command), loaded on demand by Cortex.",
+              "The Intel laptop (agent_config.intel.json): 64K over two slots of 32K (the compose command's --parallel 2), loaded on demand by Cortex.",
               "fit off: on, llama.cpp sizes what is unset to fill the Arc without counting the MTP draft and the mmproj,",
               "and the mmproj then fails to allocate (592 MiB) at start (llamacpp_server, 2026-11-28)."
             ]
