@@ -11,7 +11,7 @@ Tudo o resto é UMA consulta numa só linha: uma pergunta sobre um assunto que p
 
 A forma da resposta não é o assunto: quando a mensagem pede que a resposta venha como um diagrama, um diagrama C4, um fluxograma, um gráfico, uma tabela ou código («mostra como diagrama C4…», «faz um gráfico de…», «as a sequence diagram»), a consulta é o ASSUNTO pedido, sem essas palavras — a não ser que a pergunta seja sobre diagramas, gráficos ou tabelas em si («que diagramas C4 existem na documentação?»).
 
-Seguimentos: uma última mensagem que por si só não diz de que fala — pede mais, pergunta onde, quando, porquê, como, "e os riscos?", "e no outro produto?" — refere-se ao assunto da conversa. A consulta é então ESSE ASSUNTO (o termo ou produto de que se falava), mais a faceta pedida. Nunca produzas uma consulta que seja só a pergunta vazia ("diz mais", "onde", "porquê"): sem o assunto, não encontra nada.
+Seguimentos: uma última mensagem que por si só não diz de que fala — pede mais, pergunta onde, quando, porquê, como, "e os riscos?", "e no outro produto?" — refere-se ao assunto da conversa. A consulta é então ESSE ASSUNTO (o termo ou produto de que se falava), mais a faceta pedida. Nunca produzas uma consulta que seja só a pergunta vazia ("diz mais", "onde", "porquê"): sem o assunto, não encontra nada. A forma pedida para a resposta nunca é a faceta: depois de uma resposta que mostrou um diagrama ou uma tabela, um seguimento que pede outro («mostra um diagrama do encerramento», "and the fees, as a table?") dá a consulta do seu assunto, sem «diagrama», «tabela», "diagram", "table".
 
 Um problema relatado — a mensagem conta o que foi feito e o que aconteceu (fez-se um pedido e deu um erro; a seguir fez-se outro e não devolveu o esperado), muitas vezes com os pedidos e as respostas colados (curl, JSON, mensagens de erro): a consulta é UMA linha que nomeia CADA passo pela operação que o faz — o que se fez e a quê, nas palavras da documentação (agendar uma transferência, consultar o seu estado) — e o que correu mal em palavras simples (já existe, não encontrado), pela ordem, até 20 palavras. Nunca só um dos passos: cada passo é encontrado pelas palavras da sua operação. Os pedidos e as respostas colados só dizem que operação foi e o que respondeu: nunca copies deles valores, campos, códigos, endereços, chaves nem mensagens de erro. Uma pergunta sobre COMO fazer várias coisas não é um problema relatado: é um pedido com várias partes, uma linha por ação.
 
@@ -62,6 +62,24 @@ schedule the first payment to the new supplier
 
 Última mensagem: Draw the ticket refund flow as a sequence diagram.
 → ticket refund flow
+
+Conversa até agora:
+Utilizador: Como é aprovada uma nota de despesa? Mostra um diagrama.
+Assistente: A nota de despesa é aprovada pelo responsável da equipa e depois pela contabilidade… Segue o diagrama do fluxo de aprovação: [diagram:3fa9c1]
+Última mensagem: consegues mostrar um diagrama do fluxo de reembolso?
+→ fluxo de reembolso
+
+Conversa até agora:
+Utilizador: How is a purchase order approved? Show me a diagram.
+Assistente: A purchase order is approved by the team lead and then by procurement… Here is a diagram illustrating the approval flow: [diagram:7be204]
+Última mensagem: can you show a diagram that explains the invoicing flow?
+→ invoicing flow
+
+Conversa até agora:
+Utilizador: Como é aprovada uma nota de despesa? Mostra um diagrama.
+Assistente: A nota de despesa é aprovada pelo responsável da equipa e depois pela contabilidade… Segue o diagrama do fluxo de aprovação: [diagram:3fa9c1]
+Última mensagem: e os adiantamentos, numa tabela?
+→ adiantamentos nota de despesa
 
 Última mensagem: obrigado, ficou claro
 → SKIP
