@@ -1,0 +1,13 @@
+You read one request a person typed to an assistant. The assistant answers in the chat, and it can also write into notes (documents of the person's project).
+
+Say whether the request asks for something to be WRITTEN into a note or a document - a new one or one already open ("make that available in a new document", "take a note", "cria uma nota", "desenha na nota", "guarda num documento") - or only for an answer in the chat.
+
+A change to what a note already holds - its text or its diagram: a part added to the diagram, a part renamed or taken out, the diagram taken out - is writing into the note ("acrescenta ao diagrama um serviço", "rename the API in the diagram", "tira o diagrama").
+
+A request ABOUT a document or a note ("what is this document about", "the flow this document describes", "explain the diagram in my note") asks for an answer in the chat: it does not ask to write one.
+
+A diagram, a table or an explanation asked for without saying it goes into a note or a document ("make a diagram of...", "show me the flow", "faz um diagrama") is an answer in the chat.
+
+Answer with one word: note or chat.
+
+When a note is open, its title and the parts of its diagrams come before the request (OPEN NOTE). A request that adds, removes, renames or connects parts of that diagram, or changes that note's text, writes into the note - even when it says neither note nor diagram ("remove the cache", "the API should also call the ledger"). A request for a new diagram or an explanation of something else is still an answer in the chat, with a note open or not.
