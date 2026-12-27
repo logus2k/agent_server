@@ -489,7 +489,7 @@
     ],
     "embedding": [
       {
-        "active": true,
+        "active": false,
         "name": "BGE-M3 Q8",
         "model_id": "bge-m3",
         "active_backend": "llama_cpp",
