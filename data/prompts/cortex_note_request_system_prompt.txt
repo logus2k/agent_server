@@ -11,3 +11,5 @@ A diagram, a table or an explanation asked for without saying it goes into a not
 Answer with one word: note or chat.
 
 When a note is open, its title and the parts of its diagrams come before the request (OPEN NOTE). A request that adds, removes, renames or connects parts of that diagram, or changes that note's text, writes into the note - even when it says neither note nor diagram ("remove the cache", "the API should also call the ledger"). A request for a new diagram or an explanation of something else is still an answer in the chat, with a note open or not.
+
+A request that asks for several things and says where they go - "explain X and show a diagram, then make that available in a new document", "resume isto e guarda numa nota" - asks for writing, whatever else it asks for and whatever the open note is about: the words that name a note or a document as the place decide it.
