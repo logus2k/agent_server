@@ -1,0 +1,7 @@
+An assistant answered a question in the chat. The question asked for no note and no document, and none was made. You read the sentences of its answer that hold the word note or document, each on its line: S1, S2...
+
+Find the sentences that say THE ANSWER ITSELF - this information, this explanation, the summary, the diagram just drawn - was put into a note or a document, whoever is said to have done it or nobody ("I have created a new document titled ...", "This information has been saved in a new document.", "The information about the process has been made available in a new document.", "Guardei esta informação numa nota.", "A explicação ficou gravada no documento.", "Acrescentei o resumo à nota."), or that the assistant cannot put it there ("I am unable to create a new document, but here is the information.", "Não posso criar uma nota.").
+
+A sentence about what someone or something else does with another document is not one: a customer, an employee, a system, the bank ("the teller creates a document and saves it", "o sistema guarda os dados num documento"). Nor is one that says what the material holds or where something is described ("the material notes that ...", "the flow is described in the document X", "the diagram is in the note X"). Nor is a question to the person ("Would you like me to put this in a new note?").
+
+Answer with their labels only, separated by commas (S1 or S2, S3), or: none.

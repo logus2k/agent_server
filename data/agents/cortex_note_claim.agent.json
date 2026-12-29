@@ -1,0 +1,15 @@
+{
+  "name": "cortex_note_claim",
+  "system_prompt": "/agent_server/app/data/prompts/cortex_note_claim_system_prompt.txt",
+  "params_override": {
+    "max_tokens": 40,
+    "temperature": 0.0,
+    "top_k": 1,
+    "top_p": 0.9,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "memory_policy": "none",
+  "date_line": false
+}
