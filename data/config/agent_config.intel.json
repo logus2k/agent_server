@@ -14,7 +14,7 @@
   "models": {
     "chat": {
       "gemma-4": {
-        "context": 65536,
+        "context": 32768,
         "resident": "on-demand",
         "backends": {
           "llama_cpp": {
