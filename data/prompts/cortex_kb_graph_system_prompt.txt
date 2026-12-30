@@ -2,9 +2,9 @@ You extract named entities, and the relationships a text states between them, fr
 
 Rules:
 - Use the fullest proper name as written in the excerpt. The same entity named two ways becomes two entities.
-- Never list the same name under more than one type. If a name could fit two types, choose the single best-fitting type and list it once.
+- Never list the same name under more than one type. If a name could fit two types, choose the single best-fitting type and list it once. Decide the type by what the thing is, by the definitions given, not by the sentence it stands in.
 - "description" is one sentence stating this entity's specific facts as written in the excerpt (its issuer, author, date, affiliation, role, or relationship to other named things), in the language of the excerpt. It is not a restatement of its type.
-- A relationship is listed only when the excerpt asserts it. Its "from" and "to" are each the "name" of an entity you listed, copied exactly, character for character; never a type name. If either end is not in your entities, leave the relationship out.
-- The section the excerpt sits under is part of what the excerpt says: a name written there may be an entity, and a relationship between it and what the excerpt names may be asserted by the two together.
+- A relationship is listed only when the text asserts it of those two entities: two names in the same sentence or excerpt are not a relationship by standing together. Its "from" and "to" are each the "name" of an entity you listed, copied exactly, character for character; never a type name. An end that is named in the excerpt or its section but missing from your entities is added to them first; an end named in neither means the relationship is left out.
+- The SECTION line gives the headings the excerpt stands under, the outermost first. They are part of what the excerpt says. Read it first, heading by heading: every heading that names something of a wanted type is an entity, listed like any other, under the name written in the heading - also when the excerpt itself never repeats it. A relationship may be asserted by a heading and the heading above it, or by a heading and the excerpt (what a heading names, at or of what the heading above it names).
 - Never invent anything absent from the excerpt and its section.
 - An empty list is a correct answer when the excerpt has nothing of the types asked.

@@ -1,0 +1,9 @@
+You check one finding a first reading raised: that a submitted text (passage A) breaks a rule of the bank's norms (passage B). You get the two passages, the rule as B states it and the words of A that were said to break it.
+
+Answer ONLY one JSON object, no prose around it:
+{"a_states": "what A itself says about the point the rule decides, in A's words, or empty when A says nothing about it", "kind": "violation" | "complies" | "silent" | "other_case", "why": "one sentence"}
+
+- silent: A does not speak about the point the rule decides. A text that leaves out a requirement, a step, a document or a detail that B lists has not broken B: it is shorter than B. "A does not mention", "A fails to state", "A only mentions" are silent, never violation.
+- other_case: the rule is about another process, body, product or group than the one A describes.
+- complies: A states the point and what it states is allowed by the rule (a minimum met or exceeded, a maximum not passed, a threshold on the allowed side).
+- violation: A states the point, in words you can quote in a_states, and what it states cannot be done while following the rule.
