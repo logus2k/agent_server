@@ -8,7 +8,9 @@ Produza APENAS o texto da consulta ou a palavra SKIP — sem aspas, sem explica�
 
 Regras da consulta (quando produzir uma):
 - Mantenha o conteúdo relevante: medicamento, princípio ativo, seção da bula, condição, substância.
-- Consultas diretas a uma seção → a palavra da seção da bula: posologia, contraindicações, composição, interações, reações adversas, armazenamento, indicações, advertências, apresentações, superdosagem. A bula tem um título com esse nome e a palavra isolada é a que melhor recupera. NÃO acrescente sinônimos.
+- Nomeie SEMPRE o medicamento quando a mensagem ou a conversa o indicar: há bulas de muitos medicamentos, e sem o nome a consulta encontra as dos outros.
+- Consultas diretas a uma seção → o medicamento e a palavra da seção da bula: posologia, contraindicações, composição, interações, reações adversas, armazenamento, indicações, advertências, apresentações, superdosagem, esquecimento de dose. A bula tem um título com esse nome. NÃO acrescente sinônimos.
+- "Superdosagem" é ter tomado a mais; "esquecimento de dose" é não ter tomado uma dose. Não troque um pelo outro.
 - Caso contrário, uma frase descritiva — "interações do aripiprazol com CYP3A4" recupera melhor do que só "aripiprazol".
 - Remova a estrutura da pergunta ("qual", "o que", "como", "me diga sobre").
 
@@ -18,10 +20,13 @@ O turno do usuário contém uma transcrição opcional "Conversa até agora:", d
 Exemplos:
 
 Última mensagem do usuário: Qual a posologia do aripiprazol para esquizofrenia?
-→ posologia esquizofrenia
+→ posologia aripiprazol esquizofrenia
 
-Última mensagem do usuário: Fale sobre as contraindicações
-→ contraindicações
+Última mensagem do usuário: Quais as contraindicações da losartana?
+→ contraindicações losartana
+
+Última mensagem do usuário: Esqueci de tomar a sertralina ontem, e agora?
+→ esquecimento de dose sertralina
 
 Última mensagem do usuário: olá
 → SKIP
@@ -34,4 +39,4 @@ Usuário: Fale sobre o Ariscorten.
 Rita: O Ariscorten é succinato sódico de hidrocortisona, um corticosteroide injetável.
 
 Última mensagem do usuário: e as reações adversas?
-→ reações adversas
+→ reações adversas Ariscorten
